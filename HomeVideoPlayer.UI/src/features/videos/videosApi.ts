@@ -2,6 +2,7 @@ export interface VideoItem {
   videoId: number
   videoName: string
   videoDate: string
+  thumbnailUrl: string | null
   tags: string[]
 }
 

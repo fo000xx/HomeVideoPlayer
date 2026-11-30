@@ -128,6 +128,7 @@ public class VideoIngestionBackgroundService : BackgroundService
         string? backupFilePath = null;
         string? convertedFilePath = null;
         string? longTermFilePath = null;
+        string? thumbnailFilePath = null;
         var metadataSaved = false;
 
         try
@@ -169,6 +170,11 @@ public class VideoIngestionBackgroundService : BackgroundService
             }
 
             longTermFilePath = longTermCopyResult.Value;
+            thumbnailFilePath = Path.ChangeExtension(longTermFilePath, ".jpg");
+            if (!await GenerateThumbnail(convertedFile, thumbnailFilePath, cancellationToken))
+            {
+                return false;
+            }
 
             using var scope = _scopeFactory.CreateAsyncScope();
             var dbContext = scope.ServiceProvider.GetRequiredService<AppDbContext>();
@@ -178,6 +184,10 @@ public class VideoIngestionBackgroundService : BackgroundService
                 {
                     VideoName = Path.GetFileName(longTermFilePath),
                     StoragePath = Path.GetRelativePath(_options.LongTermStorage, longTermFilePath),
+                    ThumbnailPath = Path.GetRelativePath(
+                        _options.LongTermStorage,
+                        thumbnailFilePath
+                    ),
                     BackupPath = Path.GetRelativePath(_options.BackupStorage, backupFilePath),
                     VideoDate = fileDate,
                     OriginalFileHash = originalFileHash,
@@ -210,7 +220,73 @@ public class VideoIngestionBackgroundService : BackgroundService
             {
                 TryDeleteGeneratedFile(backupFilePath);
                 TryDeleteGeneratedFile(longTermFilePath);
+                TryDeleteGeneratedFile(thumbnailFilePath);
             }
+        }
+    }
+
+    private async Task<bool> GenerateThumbnail(
+        string videoFilePath,
+        string thumbnailFilePath,
+        CancellationToken cancellationToken
+    )
+    {
+        try
+        {
+            using var process = new Process
+            {
+                StartInfo = new ProcessStartInfo
+                {
+                    FileName = "ffmpeg",
+                    RedirectStandardOutput = true,
+                    RedirectStandardError = true,
+                    UseShellExecute = false,
+                    CreateNoWindow = true,
+                },
+            };
+            process.StartInfo.ArgumentList.Add("-nostdin");
+            process.StartInfo.ArgumentList.Add("-y");
+            process.StartInfo.ArgumentList.Add("-i");
+            process.StartInfo.ArgumentList.Add(videoFilePath);
+            process.StartInfo.ArgumentList.Add("-frames:v");
+            process.StartInfo.ArgumentList.Add("1");
+            process.StartInfo.ArgumentList.Add("-vf");
+            process.StartInfo.ArgumentList.Add("scale=w='min(320,iw)':h=-2");
+            process.StartInfo.ArgumentList.Add("-q:v");
+            process.StartInfo.ArgumentList.Add("3");
+            process.StartInfo.ArgumentList.Add(thumbnailFilePath);
+
+            process.Start();
+            var errorOutput = await process.StandardError.ReadToEndAsync(cancellationToken);
+            await process.WaitForExitAsync(cancellationToken);
+
+            if (process.ExitCode == 0 && File.Exists(thumbnailFilePath))
+            {
+                return true;
+            }
+
+            _logger.LogError(
+                "VideoThumbnailFailed for {VideoFilePath}: {ErrorOutput}",
+                videoFilePath,
+                errorOutput
+            );
+            TryDeleteGeneratedFile(thumbnailFilePath);
+            return false;
+        }
+        catch (OperationCanceledException)
+        {
+            TryDeleteGeneratedFile(thumbnailFilePath);
+            throw;
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(
+                ex,
+                "Unable to generate a thumbnail for {VideoFilePath}.",
+                videoFilePath
+            );
+            TryDeleteGeneratedFile(thumbnailFilePath);
+            return false;
         }
     }
 

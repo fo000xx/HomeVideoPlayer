@@ -1,21 +1,18 @@
-- skills / instructions ?
+- Create front end
+  - tag filter change to and / or toggle
+  - remove thumbnail title
 - UI tests
 - file name =! video name. New field for the name of the video. Remove the .mp4 and display number if there is no file name set. Give user the abiltiy to add file names
-- Create front end
-  - tags as labels with x, not checkboxes
-  - change the layout, name and date, with tags more streamlined next to it & thumbnail. Not blocky
-  - remove tags
-    - say how many videos will be untagged
+- Move player area to move with the scroll / scroll videos separately to the player area
+- Pin the top management bar to always appear in the top
 - Allow playing all by tags
-- manage tags not add
 - pictures from camcorder
 - media from phone?
-- tag change to and/or
 - random video button
   - depending on tag filter currently selected
 - bookmarks
+- alerts for failures/quarantined files
 
-- Move to postgres?
 - Host in container?
 - Set-up home server to host
 - sort out home dns to allow easier routing

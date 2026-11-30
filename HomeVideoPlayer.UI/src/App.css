@@ -111,6 +111,26 @@
   outline-offset: 2px;
 }
 
+.video-thumbnail,
+.video-thumbnail-placeholder {
+  display: block;
+  width: 120px;
+  height: 68px;
+  border-radius: 4px;
+  background: #000;
+}
+
+.video-thumbnail {
+  object-fit: cover;
+}
+
+.video-thumbnail-placeholder {
+  display: grid;
+  place-items: center;
+  color: #fff;
+  font-size: 13px;
+}
+
 .tag-management {
   margin: 20px;
   padding: 16px;

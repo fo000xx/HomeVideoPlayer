@@ -22,7 +22,7 @@ public sealed class VideoIngestionIntegrationTests
     public async Task ValidMedia_IsConvertedStoredAndRecorded()
     {
         await using var fixture = await IngestionFixture.CreateAsync();
-        var inputPath = await fixture.CreateMediaInputAsync("success.MTS");
+        var inputPath = await fixture.CreateMediaInputAsync("success.MTS", "0.2");
 
         await fixture.RunSinglePollAsync();
 
@@ -35,9 +35,11 @@ public sealed class VideoIngestionIntegrationTests
 
         Assert.Equal("success.mp4", video.VideoName);
         Assert.Equal("success.mp4", video.StoragePath);
+        Assert.Equal("success.jpg", video.ThumbnailPath);
         Assert.Equal("success.MTS", video.BackupPath);
         Assert.True(video.VideoDate > DateTime.MinValue);
         Assert.True(File.Exists(Path.Combine(fixture.LongTermDirectory, video.StoragePath!)));
+        Assert.True(File.Exists(Path.Combine(fixture.LongTermDirectory, video.ThumbnailPath!)));
         Assert.True(File.Exists(Path.Combine(fixture.BackupDirectory, video.BackupPath!)));
     }
 
@@ -256,7 +258,7 @@ public sealed class VideoIngestionIntegrationTests
             );
         }
 
-        public async Task<string> CreateMediaInputAsync(string fileName)
+        public async Task<string> CreateMediaInputAsync(string fileName, string duration = "1")
         {
             var filePath = Path.Combine(InputDirectory, fileName);
             await RunProcessAsync(
@@ -269,11 +271,11 @@ public sealed class VideoIngestionIntegrationTests
                     "-f",
                     "lavfi",
                     "-i",
-                    "color=c=black:s=64x64:r=25:d=1",
+                    $"color=c=black:s=64x64:r=25:d={duration}",
                     "-f",
                     "lavfi",
                     "-i",
-                    "sine=frequency=1000:sample_rate=48000:duration=1",
+                    $"sine=frequency=1000:sample_rate=48000:duration={duration}",
                     "-c:v",
                     "libx264",
                     "-pix_fmt",

@@ -57,6 +57,9 @@ namespace HomeVideoPlayer.WebApi.Migrations
                     b.Property<string>("StoragePath")
                         .HasColumnType("TEXT");
 
+                    b.Property<string>("ThumbnailPath")
+                        .HasColumnType("TEXT");
+
                     b.Property<DateTime>("VideoDate")
                         .HasColumnType("TEXT");
 
