@@ -3,6 +3,7 @@ using HomeVideoPlayer.WebApi.Features.Tags;
 using HomeVideoPlayer.WebApi.Features.VideoIngestion;
 using HomeVideoPlayer.WebApi.Features.Videos.GetVideos;
 using HomeVideoPlayer.WebApi.Features.Videos.GetVideoStream;
+using HomeVideoPlayer.WebApi.Features.Videos.GetVideoThumbnail;
 using HomeVideoPlayer.WebApi.Features.Videos.UpdateVideoTags;
 using Microsoft.EntityFrameworkCore;
 using Scalar.AspNetCore;
@@ -38,12 +39,14 @@ builder.Services.AddScoped<CreateTagHandler>();
 builder.Services.AddScoped<DeleteTagHandler>();
 builder.Services.AddScoped<UpdateVideoTagsHandler>();
 builder.Services.AddScoped<GetVideoStreamHandler>();
+builder.Services.AddScoped<GetVideoThumbnailHandler>();
 
 var app = builder.Build();
 app.MapGetVideosEndpoint();
 app.MapTagsEndpoints();
 app.MapUpdateVideoTagsEndpoint();
 app.MapGetVideoStreamEndpoint();
+app.MapGetVideoThumbnailEndpoint();
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();

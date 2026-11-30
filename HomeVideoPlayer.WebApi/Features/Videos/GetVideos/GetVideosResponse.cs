@@ -4,6 +4,7 @@ public sealed record GetVideosItemResponse(
     int VideoId,
     string VideoName,
     DateTime VideoDate,
+    string? ThumbnailUrl,
     IReadOnlyList<string> Tags
 );
 

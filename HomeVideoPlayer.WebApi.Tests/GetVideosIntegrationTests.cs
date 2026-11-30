@@ -35,7 +35,12 @@ public sealed class GetVideosIntegrationTests
             await dbContext.Database.EnsureCreatedAsync();
             dbContext.Videos.AddRange(
                 CreateVideo("Charlie", new DateTime(2026, 3, 1)),
-                CreateVideo("Alpha", new DateTime(2026, 1, 1), [new Tag { Name = "home" }]),
+                CreateVideo(
+                    "Alpha",
+                    new DateTime(2026, 1, 1),
+                    [new Tag { Name = "home" }],
+                    "Alpha.jpg"
+                ),
                 CreateVideo("Bravo", new DateTime(2026, 2, 1))
             );
             await dbContext.SaveChangesAsync();
@@ -59,6 +64,8 @@ public sealed class GetVideosIntegrationTests
             items.Select(item => item.GetProperty("videoName").GetString())
         );
         Assert.Equal("home", items[0].GetProperty("tags")[0].GetString());
+        Assert.Equal("/api/videos/2/thumbnail", items[0].GetProperty("thumbnailUrl").GetString());
+        Assert.Null(items[1].GetProperty("thumbnailUrl").GetString());
         Assert.False(items[0].TryGetProperty("tagIds", out _));
         Assert.Empty(items[1].GetProperty("tags").EnumerateArray());
 
@@ -100,7 +107,12 @@ public sealed class GetVideosIntegrationTests
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
     }
 
-    private static Video CreateVideo(string name, DateTime date, List<Tag>? tags = null) =>
+    private static Video CreateVideo(
+        string name,
+        DateTime date,
+        List<Tag>? tags = null,
+        string? thumbnailPath = null
+    ) =>
         new()
         {
             VideoName = name,
@@ -108,6 +120,7 @@ public sealed class GetVideosIntegrationTests
             OriginalFileHash = $"original-{name}",
             NewFileHash = $"new-{name}",
             StoragePath = $"storage/{name}.mp4",
+            ThumbnailPath = thumbnailPath,
             BackupPath = $"backup/{name}.mts",
             Tags = tags ?? [],
         };

@@ -1,5 +1,6 @@
 using HomeVideoPlayer.WebApi.Data;
 using HomeVideoPlayer.WebApi.Features.VideoIngestion;
+using HomeVideoPlayer.WebApi.Features.Videos;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 
@@ -24,50 +25,18 @@ public sealed class GetVideoStreamHandler(
             return null;
         }
 
-        if (string.IsNullOrWhiteSpace(video.StoragePath) || Path.IsPathRooted(video.StoragePath))
+        var filePath = VideoStoragePathResolver.Resolve(
+            ingestionOptions.Value.LongTermStorage,
+            video.StoragePath,
+            out var failureReason
+        );
+        if (filePath is null)
         {
-            logger.LogWarning("Video {VideoId} has an invalid storage path.", videoId);
-            return null;
-        }
-
-        var storageRoot = Path.GetFullPath(ingestionOptions.Value.LongTermStorage);
-        var filePath = Path.GetFullPath(Path.Combine(storageRoot, video.StoragePath));
-        var relativePath = Path.GetRelativePath(storageRoot, filePath);
-        if (
-            Path.IsPathRooted(relativePath)
-            || relativePath == ".."
-            || relativePath.StartsWith(
-                $"..{Path.DirectorySeparatorChar}",
-                StringComparison.Ordinal
-            )
-        )
-        {
-            logger.LogWarning("Video {VideoId} resolves outside the media storage directory.", videoId);
-            return null;
-        }
-
-        var currentPath = storageRoot;
-        foreach (
-            var pathSegment in relativePath.Split(
-                Path.DirectorySeparatorChar,
-                StringSplitOptions.RemoveEmptyEntries
-            )
-        )
-        {
-            currentPath = Path.Combine(currentPath, pathSegment);
-            if (
-                (File.Exists(currentPath) || Directory.Exists(currentPath))
-                && (File.GetAttributes(currentPath) & FileAttributes.ReparsePoint) != 0
-            )
-            {
-                logger.LogWarning("Video {VideoId} resolves through a symbolic link.", videoId);
-                return null;
-            }
-        }
-
-        if (!File.Exists(filePath))
-        {
-            logger.LogWarning("Video {VideoId} was not found at its stored location.", videoId);
+            logger.LogWarning(
+                "Video {VideoId} cannot be served: {FailureReason}",
+                videoId,
+                failureReason
+            );
             return null;
         }
 

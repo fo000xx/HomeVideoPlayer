@@ -299,6 +299,7 @@ function VideoLibrary() {
           <table aria-busy={status === 'loading'}>
             <thead>
               <tr>
+                <th scope="col">Thumbnail</th>
                 <th
                   scope="col"
                   aria-sort={sortBy === 'name' ? (sortOrder === 'asc' ? 'ascending' : 'descending') : 'none'}
@@ -320,7 +321,7 @@ function VideoLibrary() {
             </thead>
             <tbody>
               {status === 'loading' && items.length === 0 ? (
-                <tr><td colSpan={3}>Loading videos…</td></tr>
+                <tr><td colSpan={4}>Loading videos…</td></tr>
               ) : items.map((video) => (
                 <VideoRow
                   key={`${video.videoId}:${video.tags.join(',')}`}
@@ -457,6 +458,7 @@ function VideoRow({
   onSaveTags: (videoId: number, tagIds: number[]) => Promise<void>
 }) {
   const [selectedTagNames, setSelectedTagNames] = useState([...video.tags])
+  const [thumbnailUnavailable, setThumbnailUnavailable] = useState(false)
   const [tagSearch, setTagSearch] = useState('')
   const [activeSuggestionIndex, setActiveSuggestionIndex] = useState(0)
   const [savingTags, setSavingTags] = useState(false)
@@ -503,6 +505,19 @@ function VideoRow({
 
   return (
     <tr>
+      <td>
+        {video.thumbnailUrl && !thumbnailUnavailable ? (
+          <img
+            className="video-thumbnail"
+            src={video.thumbnailUrl}
+            alt=""
+            loading="lazy"
+            onError={() => setThumbnailUnavailable(true)}
+          />
+        ) : (
+          <span className="video-thumbnail-placeholder">No preview</span>
+        )}
+      </td>
       <td>
         <button
           type="button"

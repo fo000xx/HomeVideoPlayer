@@ -114,6 +114,7 @@ public sealed class GetVideosHandler(AppDbContext dbContext)
                 video.VideoId,
                 video.VideoName,
                 video.VideoDate,
+                video.ThumbnailPath == null ? null : $"/api/videos/{video.VideoId}/thumbnail",
                 video.Tags.Select(tag => tag.Name).ToList()
             ))
             .ToListAsync(cancellationToken);

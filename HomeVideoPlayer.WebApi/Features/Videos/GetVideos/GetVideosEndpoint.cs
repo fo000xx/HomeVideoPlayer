@@ -86,7 +86,7 @@ public static class GetVideosEndpoint
             .WithName("GetVideos")
             .WithSummary("List videos")
             .WithDescription(
-                "Returns a sorted page of videos. Filter by one or more comma-separated tag IDs; videos must match every selected tag."
+                "Returns a sorted page of videos, including an optional thumbnail URL. Filter by one or more comma-separated tag IDs; videos must match every selected tag."
             )
             .Produces<GetVideosResponse>()
             .Produces(StatusCodes.Status400BadRequest);
