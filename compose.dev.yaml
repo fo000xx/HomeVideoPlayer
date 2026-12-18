@@ -1,0 +1,32 @@
+services:
+  api:
+    build:
+      target: development
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      HOME: /tmp/dotnet-home
+      DOTNET_CLI_HOME: /tmp/dotnet-home
+      NUGET_PACKAGES: /tmp/nuget-packages
+    volumes:
+      - ./HomeVideoPlayer.WebApi:/src/HomeVideoPlayer.WebApi
+    tmpfs:
+      - /src/HomeVideoPlayer.WebApi/obj:mode=1777,exec
+      - /src/HomeVideoPlayer.WebApi/bin:mode=1777,exec
+    ports:
+      - "${API_PORT:-5100}:8080"
+    restart: "no"
+
+  ui:
+    build:
+      target: development
+    environment:
+      VITE_API_PROXY_TARGET: http://api:8080
+    volumes:
+      - ./HomeVideoPlayer.UI:/app
+      - ui_node_modules:/app/node_modules
+    ports: !override
+      - "${DEV_UI_PORT:-5173}:5173"
+    restart: "no"
+
+volumes:
+  ui_node_modules:
