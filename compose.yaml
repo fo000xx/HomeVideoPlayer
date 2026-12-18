@@ -1,0 +1,34 @@
+services:
+  api:
+    build:
+      context: .
+      dockerfile: HomeVideoPlayer.WebApi/Dockerfile
+      target: runtime
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      ASPNETCORE_HTTP_PORTS: 8080
+      ConnectionStrings__DefaultConnection: Data Source=/app/data/videos.db
+      VideoIngestionOptions__InputDirectory: /media/input
+      VideoIngestionOptions__LongTermStorage: /media/library
+      VideoIngestionOptions__BackupStorage: /media/backup
+      VideoIngestionOptions__QuarantineDirectory: /media/quarantine
+      VideoIngestionOptions__SupportedFileTypes__0: .MTS
+    user: "${APP_UID:-1000}:${APP_GID:-1000}"
+    volumes:
+      - ${DATABASE_DIR:-./data/database}:/app/data
+      - ${VIDEO_INPUT_DIR:-./data/input}:/media/input
+      - ${VIDEO_LIBRARY_DIR:-./data/library}:/media/library
+      - ${VIDEO_BACKUP_DIR:-./data/backup}:/media/backup
+      - ${VIDEO_QUARANTINE_DIR:-./data/quarantine}:/media/quarantine
+    restart: unless-stopped
+
+  ui:
+    build:
+      context: ./HomeVideoPlayer.UI
+      dockerfile: Dockerfile
+      target: runtime
+    depends_on:
+      - api
+    ports:
+      - "${APP_PORT:-8080}:80"
+    restart: unless-stopped

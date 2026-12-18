@@ -16,3 +16,7 @@
 - Host in container?
 - Set-up home server to host
 - sort out home dns to allow easier routing
+- connect to container for db
+- connect to blob storage for the files??
+- move to postgres, I want multiple dbs on a single system for the different apps.
+- put postgres in a container
